@@ -1,0 +1,67 @@
+# Runs all tests on computers of GitHub. All texts in the tests are constructed.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  commands:
+    name: Commands (Python ${{ matrix.python }}, ${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install .
+      - run: offline-annotator --version
+      - run: python -W error -m unittest tests.test_program
+
+  page:
+    name: Page (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chrome, system: ubuntu-latest}
+          - {browser: firefox, system: ubuntu-latest}
+          - {browser: edge, system: windows-latest}
+          - {browser: safari, system: macos-latest}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: sudo safaridriver --enable
+        if: matrix.browser == 'safari'
+      - run: pip install selenium
+      - run: python -m unittest -v tests.test_browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+
+  measures:
+    name: Measures of agreement
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install scikit-learn statsmodels krippendorff
+      - run: python -m unittest -v tests.test_measures

@@ -63,4 +63,5 @@ After an answer with a number key, the page goes to the next question. If more t
 | The page is open, but your work is missing. | Check that you use the same browser, and that the file has the same name and is in the same folder as before. If your work is still missing, press "Open saved result" and choose your last saved file. |
 | "This browser cannot store your work." | Your browser does not allow this page to store data, or its storage is full. Try another browser. You can also press "Save result" before you close the page, and "Open saved result" when you continue. |
 | "This file cannot be opened, because it is not a result of this page." | The saved file belongs to another HTML file. Look for the file that starts with the name of your HTML file. |
+| Safari asks if you want to allow downloads. | Press "Allow". After that, Safari saves the file with your result. |
 | The browser asks if you want to replace your work. | The page already contains work. If the saved file is newer, press OK. |

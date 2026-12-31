@@ -137,7 +137,7 @@ The browser stores the positions and the labels, but not the texts. A result fil
 - The page was made for computers. Tablets and phones are not supported.
 - The work is stored in one browser on one computer. A saved result can be opened on another computer.
 
-The page was tested in Chrome, Firefox and WebKit, the engine of Safari. It was also tested with 10,000 texts in one HTML file.
+The page was tested in Chrome, Edge, Firefox and Safari. It was also tested with 10,000 texts in one HTML file.
 
 ## Citation
 
