@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offline-annotator"
+description = "Annotation of passages and whole texts in one HTML file, without a server"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{name = "Michal Ptaszynski"}]
+keywords = ["annotation", "labeling", "corpus", "inter-annotator agreement", "nlp"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+]
+dynamic = ["version"]
+
+[project.scripts]
+offline-annotator = "offline_annotator.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ptaszynski/offline-annotator"
+Issues = "https://github.com/ptaszynski/offline-annotator/issues"
+Changelog = "https://github.com/ptaszynski/offline-annotator/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["offline_annotator"]
+
+[tool.setuptools.package-data]
+offline_annotator = ["page.html"]
+
+[tool.setuptools.dynamic]
+version = {attr = "offline_annotator.__version__"}

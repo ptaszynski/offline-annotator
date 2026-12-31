@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Offline Annotator in your research, please cite it as below."
+title: "Offline Annotator"
+abstract: "A tool for the annotation of passages and whole texts in one HTML file, without a server."
+type: software
+version: "1.0.0"
+date-released: "2027-01-01"
+authors:
+  - family-names: Ptaszynski
+    given-names: Michal
+license: BSD-3-Clause
+url: "https://github.com/ptaszynski/offline-annotator"
+repository-code: "https://github.com/ptaszynski/offline-annotator"
+keywords:
+  - annotation
+  - labeling
+  - corpus
+  - inter-annotator agreement
+  - natural language processing

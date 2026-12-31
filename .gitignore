@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store
+# files that the commands in the README make
+/examples/*/*.html
+/examples/*/finished.*
+/examples/*/open.*

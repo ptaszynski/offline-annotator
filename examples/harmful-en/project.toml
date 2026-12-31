@@ -1,0 +1,36 @@
+# Harmful messages: two questions about each message, and one label for the
+# words that make a message harmful. All messages are constructed.
+
+title = "Harmful messages"
+language = "en"             # language of the buttons: "en" or "ja"
+text_language = "en"        # language of the texts
+texts_per_page = 6
+
+instructions = """
+Read each message as if it had been sent to one person in a group chat of a school.
+
+- Decide only from the message itself.
+- If a message is harmful, mark the words that make it harmful. Mark as few words as possible.
+- A message can be rude **without** being harmful to a person, for example a complaint about food.
+"""
+
+[[passages]]
+code = "HARM"
+name = "Harmful words"
+note = "Insults, threats, or words that exclude a person"
+color = "#8c2d19"
+
+[[questions]]
+code = "harmful"
+text = "Is the message harmful to a person?"
+choices = [
+    {code = 1, name = "Harmful", note = "It insults, threatens, excludes or ridicules a person."},
+    {code = 0, name = "Not harmful", note = "All other messages, also angry ones."},
+]
+
+[[questions]]
+code = "emotion"
+text = "Which emotions does the writer express?"
+multiple = true
+optional = true
+choices = ["joy", "anger", "dislike", "sadness", "fear", "surprise"]

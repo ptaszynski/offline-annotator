@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<!-- Made with offline-annotator, https://github.com/ptaszynski/offline-annotator
+     Copyright (c) 2026-2027, Michal Ptaszynski. BSD 3-Clause License. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%%POLICY%%">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<style>
+:root{--ink:#1f2933;--soft:#56616d;--line:#d5d9de;--paper:#fff;--ground:#f3f4f5;--accent:#0f4c5c;--warn:#8c2d19;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:7rem 0 3rem}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+:lang(ja){font-family:-apple-system,"Hiragino Sans","Yu Gothic Medium",Meiryo,"Noto Sans JP",sans-serif}
+header,main{max-width:62rem;margin:0 auto;padding:1rem 1.25rem}
+h1{font-size:1.35rem;line-height:1.35;margin:.3rem 0 .8rem}
+button,select,input{font:inherit;font-size:.92rem;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:.3rem .7rem}
+button,select{cursor:pointer}
+button:disabled{color:#9aa3ad;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.lang{display:flex;gap:.3rem;flex:none}
+.lang button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem}
+.box summary{cursor:pointer;font-weight:600}
+.box p,.box ul,.box ol{margin:.5rem 0}
+.box ul,.box ol{padding-left:1.4rem}
+.box h2{font-size:1rem;margin:.8rem 0 .3rem}
+.start{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;margin:.8rem 0 0}
+.start input{width:9rem}
+.key{display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem;align-items:baseline;margin:.8rem 0 .3rem;font-size:.95rem}
+.key h2{grid-column:1/3;margin:.4rem 0 0;font-size:.95rem}
+#how{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.6rem;color:var(--soft);font-size:.95rem}
+.bar{position:sticky;top:0;background:var(--ground);border-bottom:1px solid var(--line);z-index:2}
+.bar>div{max-width:62rem;margin:0 auto;padding:.5rem 1.25rem;display:flex;gap:.45rem .75rem;align-items:center;flex-wrap:wrap}
+.bar progress{flex:1;min-width:6rem;height:.7rem;accent-color:var(--accent)}
+#note{flex:1 0 100%;margin:0;padding:.35rem .7rem;border-left:4px solid var(--accent);background:var(--paper);font-size:.95rem}
+#note:empty{display:none}
+#note.warn{border-color:var(--warn);color:var(--warn)}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:.5rem;background:var(--paper);border:1px solid var(--line);border-top:0;padding:.55rem .8rem}
+.row:first-child{border-top:1px solid var(--line);border-radius:6px 6px 0 0}
+.row:last-child{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.no{color:var(--soft);font-size:.85rem;padding-top:.35rem;font-variant-numeric:tabular-nums}
+.changed .no{color:var(--accent);font-weight:700}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.08rem;line-height:1.9}
+mark{color:inherit;background:var(--tint);border-bottom:2px solid var(--color);border-radius:3px 3px 0 0;padding:.08rem .12rem;cursor:pointer}
+.key mark{cursor:default;white-space:nowrap;justify-self:start}
+/* the name of a label is not a part of the text, so it cannot be selected */
+.tag::after{content:attr(data-name)}
+.tag{font-size:.66em;margin-left:.35em;color:#414c57;vertical-align:.1em;white-space:nowrap}
+.no,.q,nav,.bar{-webkit-user-select:none;user-select:none}
+.q,.choices{display:flex;flex-wrap:wrap;gap:.3rem .4rem;align-items:center}
+.q{margin:.1rem 0 .3rem;padding:.15rem .3rem;border-radius:5px;font-size:.95rem}
+.ask{color:var(--soft);margin-right:.3rem}
+.q.missing{background:#f6e4df}
+.q button{border-radius:1rem;padding:.12rem .75rem}
+.q button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+kbd{font:inherit;font-size:.78em;font-variant-numeric:tabular-nums;opacity:.62;margin-right:.4em}
+#menu{position:absolute;z-index:5;display:none;grid-template-columns:repeat(2,auto);gap:.15rem;max-height:70vh;overflow:auto;background:var(--paper);border:1px solid #8a95a1;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:.35rem}
+#menu button{text-align:left;border-color:transparent;white-space:nowrap}
+#menu button:hover,#menu button[aria-pressed=true]{background:var(--ground)}
+#menu i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.45em;background:var(--color)}
+#menu .remove{grid-column:1/3;border-top:1px solid var(--line);border-radius:0;color:var(--warn)}
+nav{display:flex;justify-content:space-between;margin:1rem 0 3rem}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1 id="title"></h1><div class="lang"><button data-lang="en" lang="en">English</button><button data-lang="ja" lang="ja">日本語</button></div></div>
+<details class="box" open><summary data-t="instructions"></summary><div id="project"></div><div class="key" id="key"></div><div id="how"></div></details>
+<div class="start"><label><span data-t="code"></span> <input id="who" maxlength="40" autocomplete="off" spellcheck="false"></label>
+<button id="open" data-t="open"></button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</header>
+<div class="bar"><div>
+<label><span data-t="page"></span> <select id="page"></select></label>
+<span id="count"></span><progress id="progress" max="1" value="0"></progress>
+<button id="undo" data-t="undo"></button><button id="save" data-t="save"></button>
+<p id="note" role="status"></p>
+</div></div>
+<main>
+<div id="rows"></div>
+<nav><button id="back" data-t="back"></button><button id="next" class="main"></button></nav>
+</main>
+<div id="menu" role="group"></div>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+"use strict";
+/* The words of the page. A new language needs one more list here, a button
+   in the header and its code in files.py. */
+const WORDS = {
+en: {
+  instructions: "Instructions",
+  how_code: "Enter your code below, for example your initials.",
+  how_first: "Some labels are already there. Correct the wrong ones and add the missing ones.",
+  how_mark: "To add a label, select the passage with the mouse and choose the label in the menu.",
+  how_change: "To correct a label, click the colored passage and choose another label or **Remove label**. If the borders are wrong, select the right passage again.",
+  how_question: "Answer the question below each text. To take an answer back, click it again.",
+  how_questions: "Answer the questions below each text. To take an answer back, click it again.",
+  how_keys: "Labels and answers can also be chosen with the numbers that are shown next to them.",
+  how_page: "At the end of each page, press **Page is checked**.",
+  how_save: "Your work is stored automatically in the browser of this computer. After the last page, press **Save result**. The saved file contains your code, your working time, positions and labels, but not the texts.",
+  code: "Your code", code_hint: "e.g. initials",
+  page: "Page", of: "{a} of {b}", count: "{a} of {b} texts checked",
+  undo: "Undo", open: "Open saved result", save: "Save result",
+  back: "Previous page", next: "Page is checked", last: "Page is checked (last page)",
+  remove: "Remove label", multiple: "more than one answer is possible", optional: "optional", hint: " ({a})", comma: ", ",
+  missing: "Answers that are missing on this page: {a}",
+  code_first: "Please enter your code, for example your initials:",
+  saved: "Saved as {file}, usually in the folder Downloads. {a} of {b} texts are checked.",
+  all_done: "All {b} texts are checked. Press Save result and send the file to the person who gave you this page.",
+  not_checked: "This page is not checked yet.",
+  wrong_file: "This file cannot be opened, because it is not a result of this page.",
+  replace: "Replace the work in this browser ({a} texts checked) with the work in the file ({b} texts checked)?",
+  opened: "The saved result is open. {a} of {b} texts are checked.",
+  no_store: "This browser cannot store your work. Press Save result before you close the page. To continue later, press Open saved result.",
+  one_text: "Please select a passage inside of one text."
+},
+ja: {
+  instructions: "作業の説明",
+  how_code: "下の「あなたのコード」に、イニシャルなどを入力してください。",
+  how_first: "ラベルの一部はすでに付いています。間違いを直し、足りないラベルを付けてください。",
+  how_mark: "ラベルを付けるときは、語句をマウスで選択し、表示されるメニューからラベルを選びます。",
+  how_change: "ラベルを直すときは、色の付いた部分をクリックし、別のラベルか**ラベルを外す**を選びます。範囲が違うときは、正しい範囲を選択し直してください。",
+  how_question: "各テキストの下の質問に答えてください。答えをもう一度クリックすると、取り消せます。",
+  how_questions: "各テキストの下の質問に答えてください。答えをもう一度クリックすると、取り消せます。",
+  how_keys: "ラベルや答えは、横に表示されている数字のキーでも選べます。",
+  how_page: "ページの最後で**確認済みにして次へ**を押してください。",
+  how_save: "作業内容は、このコンピューターのブラウザーに自動で保存されます。最後のページが終わったら、**結果を保存**を押してください。保存されるファイルにはコード、作業時間、位置、ラベルが入り、テキストは入りません。",
+  code: "あなたのコード", code_hint: "例：イニシャル",
+  page: "ページ", of: "{a} / {b}", count: "{b}件中{a}件を確認済み",
+  undo: "元に戻す", open: "保存した結果を開く", save: "結果を保存",
+  back: "前のページ", next: "確認済みにして次へ", last: "確認済みにする（最後のページ）",
+  remove: "ラベルを外す", multiple: "複数選択可", optional: "任意", hint: "（{a}）", comma: "、",
+  missing: "このページには、まだ答えていない質問が{a}件あります。",
+  code_first: "あなたのコードを入力してください（例：イニシャル）：",
+  saved: "{file} を保存しました（通常は「ダウンロード」フォルダー）。{b}件中{a}件が確認済みです。",
+  all_done: "{b}件すべての確認が終わりました。「結果を保存」を押し、保存されたファイルを担当者に送ってください。",
+  not_checked: "このページはまだ確認が終わっていません。",
+  wrong_file: "このファイルは開けません。このページで保存した結果ではありません。",
+  replace: "このブラウザーの作業内容（確認済み{a}件）を、ファイルの作業内容（確認済み{b}件）に置き換えますか。",
+  opened: "保存した結果を開きました。{b}件中{a}件が確認済みです。",
+  no_store: "このブラウザーには作業内容を保存できません。ページを閉じる前に「結果を保存」を押してください。続きは「保存した結果を開く」から始められます。",
+  one_text: "1つのテキストの中で選択してください。"
+}};
+
+const D = JSON.parse(document.getElementById("data").textContent);
+const N = D.texts.length, SIZE = D.texts_per_page, PAGES = Math.ceil(N / SIZE);
+const STORE = "offline-annotator " + D.key + " ";
+const $ = id => document.getElementById(id), menu = $("menu");
+
+/* The work of the annotator, with the number of the text in D.texts: the
+   labels of each changed text, and a 1 for each text on a checked page. */
+let work = {labels: {}, checked: {}};
+const W = {who: "", lang: D.language, page: 0, seconds: 0};
+let stored = true, saved = true;
+let timed = 0;          // W.seconds when the work was stored last
+let steps = [];         // for Undo: [number of the text, its entry in work.labels]
+let chosen = null;      // the passage of the open menu: [text, start, end, label]
+
+const t = (name, values) => WORDS[W.lang][name].replace(/\{(\w+)\}/g, (_, k) => values[k]);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const first = i => ({spans: D.texts[i].spans, answers: D.texts[i].answers});
+const now = i => work.labels[i] || first(i);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const checked = () => Object.keys(work.checked).length;
+const onPage = p => Array.from({length: Math.min(SIZE, N - p * SIZE)}, (_, k) => p * SIZE + k);
+/* the first page that is not checked */
+const firstOpen = () => Math.max(0, Math.floor(D.texts.findIndex((_, i) => !(i in work.checked)) / SIZE));
+const rowOf = i => $("rows").querySelector('[data-i="' + i + '"]');
+
+function el(tag, name, text) {
+  const e = document.createElement(tag);
+  if (name) e.className = name;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/* ---- storage and time ---- */
+
+/* The browser stores the entry "labels 5" for the changed labels of the text
+   5, the entry "checked 5" if the text is checked, and the entry "place" for
+   the rest. A window writes only the entries that it has changed. Therefore,
+   two windows with the same page do not overwrite the work of each other. The
+   texts themselves are never stored. */
+const entries = () => Object.keys(work).flatMap(kind => Object.keys(work[kind]).map(i => kind + " " + i));
+function store(names) {
+  try {
+    /* all entries, if some are missing: after an error, or when somebody has
+       deleted the data of the browser */
+    if (!stored || localStorage.getItem(STORE + "place") === null) names = names.concat(entries());
+    for (const name of names) {
+      const [kind, i] = name.split(" "), value = work[kind][i];
+      if (value) localStorage.setItem(STORE + name, JSON.stringify(value)); else localStorage.removeItem(STORE + name);
+    }
+    localStorage.setItem(STORE + "place", JSON.stringify(W));
+    stored = true; timed = W.seconds;
+  } catch (e) { stored = false; note("no_store", {}, true); }
+}
+/* Reads the stored work and returns whether it is new. A page that is already
+   open keeps its place and its language. */
+function restore(start) {
+  const found = {labels: {}, checked: {}}, old = JSON.stringify([W.who, work]);
+  let place = null;
+  if (!stored) return false;
+  try {
+    for (let n = 0; n < localStorage.length; n++) {
+      const key = localStorage.key(n);
+      if (!key.startsWith(STORE)) continue;
+      const [kind, i] = key.slice(STORE.length).split(" "), value = JSON.parse(localStorage.getItem(key));
+      if (kind === "place") place = value; else found[kind][i] = value;
+    }
+  } catch (e) { return false; }
+  if (!place) return false;
+  work = found;
+  if (start) {
+    Object.assign(W, place);
+    if (!has(WORDS, W.lang)) W.lang = D.language;
+    return true;
+  }
+  W.who = place.who; W.seconds = Math.max(W.seconds, place.seconds);
+  if (old === JSON.stringify([W.who, work])) return false;
+  steps = [];
+  return true;
+}
+/* Time between two actions. A longer pause counts as one minute. */
+let last = Date.now();
+function tick() {
+  const n = Date.now();
+  W.seconds += Math.min(Math.max(n - last, 0), 60000) / 1000;
+  last = n;
+}
+
+/* ---- text with **bold**, lists and headings ---- */
+
+function bold(box, text) {
+  text.split(/\*\*(.+?)\*\*/).forEach((x, k) => box.append(k % 2 ? el("b", "", x) : x));
+  return box;
+}
+function rich(box, text) {
+  /* a line break inside of a paragraph is a space, but not in Japanese */
+  const join = (a, b) => a + (/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]$/.test(a) || !a ? "" : " ") + b;
+  for (const part of text.trim().split(/\n\s*\n/)) {
+    let kind = "", list = [];
+    const end = () => {
+      if (!list.length) return;
+      if (kind === "ul" || kind === "ol") { const l = el(kind); list.forEach(x => l.append(bold(el("li"), x))); box.append(l); }
+      else list.forEach(x => box.append(bold(el(kind), x)));
+      list = [];
+    };
+    for (const line of part.split("\n")) {
+      const m = line.match(/^\s*(?:([-*])|(\d+[.)])|(#+))\s+(.*)$/);
+      const next = !m ? "p" : m[1] ? "ul" : m[2] ? "ol" : "h2";
+      if (m) { if (next !== kind) end(); kind = next; list.push(m[4]); }
+      else if (list.length && kind !== "h2") list[list.length - 1] = join(list[list.length - 1], line.trim());
+      else { end(); kind = "p"; list.push(line.trim()); }
+    }
+    end();
+  }
+}
+
+/* ---- drawing ---- */
+
+const label = code => D.passages.find(p => p.code === code) || {code: code, name: code, note: "", color: "#5f6b76", tint: "#e3e5e7"};
+function colored(e, p) {
+  e.style.setProperty("--color", p.color); e.style.setProperty("--tint", p.tint);
+  return e;
+}
+function drawText(i, row) {
+  const box = row.querySelector(".text"), chars = Array.from(D.texts[i].text);
+  let at = 0;
+  box.textContent = "";
+  for (const [s, e, code] of now(i).spans) {
+    const p = label(code), m = colored(el("mark"), p), words = chars.slice(s, e).join(""), tag = el("span", "tag");
+    /* The name is the button for the keyboard. In Chrome, a mouse selection
+       cannot begin inside of an element with a tabIndex. */
+    tag.tabIndex = 0; tag.dataset.name = p.name;
+    tag.setAttribute("role", "button"); tag.setAttribute("aria-label", words + ": " + p.name);
+    m.dataset.s = s; m.title = p.note ? p.name + ": " + p.note : p.name;
+    m.append(el("span", "", words), tag);
+    box.append(chars.slice(at, s).join(""), m);
+    at = e;
+  }
+  box.append(chars.slice(at).join(""));
+}
+function drawAnswers(i, row) {
+  row.querySelectorAll(".q").forEach((g, n) => {
+    const q = D.questions[n], a = now(i).answers, mine = has(a, q.code) ? [].concat(a[q.code]) : [];
+    g.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", mine.includes(q.choices[k].code)));
+    if (mine.length) g.classList.remove("missing");
+  });
+}
+function draw(i) {
+  const row = rowOf(i);
+  if (!row) return;
+  drawText(i, row); drawAnswers(i, row);
+  row.classList.toggle("changed", i in work.labels);
+}
+function newRow(i) {
+  const row = el("div", "row"), body = el("div"), text = el("div", "text");
+  row.dataset.i = i; text.dir = "auto";
+  if (D.text_language) text.lang = D.text_language;
+  body.append(text);
+  D.questions.forEach((q, n) => {
+    const g = el("div", "q"), list = el("div", "choices"), more = [q.multiple && t("multiple"), q.optional && t("optional")].filter(Boolean);
+    g.tabIndex = 0; g.dataset.n = n; g.setAttribute("role", "group"); g.setAttribute("aria-label", q.text);
+    g.append(el("span", "ask", q.text + (more.length ? t("hint", {a: more.join(t("comma"))}) : "")), list);
+    q.choices.forEach((c, k) => {
+      const b = el("button");
+      b.type = "button"; b.tabIndex = -1; b.dataset.k = k;
+      if (c.note) b.title = c.note;
+      if (k < 10) b.append(el("kbd", "", (k + 1) % 10));
+      b.append(c.name); list.append(b);
+    });
+    body.append(g);
+  });
+  row.append(el("div", "no", i + 1), body);
+  return row;
+}
+function words() {
+  document.documentElement.lang = W.lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === W.lang));
+  $("who").placeholder = t("code_hint");
+  const begun = D.texts.some(x => x.spans.length || Object.keys(x.answers).length), how = ["how_code"];
+  if (begun) how.push("how_first");
+  if (D.passages.length) how.push("how_mark", "how_change");
+  if (D.questions.length) how.push(D.questions.length > 1 ? "how_questions" : "how_question");
+  how.push("how_keys", "how_page", "how_save");
+  $("how").textContent = "";
+  rich($("how"), how.map((x, n) => (n + 1) + ". " + t(x)).join("\n"));
+}
+function show(top) {
+  hide();
+  $("who").value = W.who;
+  words();
+  W.page = Math.min(Math.max(W.page, 0), PAGES - 1);
+  $("rows").textContent = "";
+  for (const i of onPage(W.page)) { $("rows").append(newRow(i)); draw(i); }
+  count();
+  if (top) scrollTo(0, $("rows").getBoundingClientRect().top + scrollY - document.querySelector(".bar").offsetHeight - 12);
+}
+function count() {
+  const n = checked(), list = $("page");
+  $("count").textContent = t("count", {a: n, b: N});
+  $("progress").value = n / N;
+  list.textContent = "";
+  for (let p = 0; p < PAGES; p++) {
+    const o = el("option", "", t("of", {a: p + 1, b: PAGES}) + (onPage(p).every(i => i in work.checked) ? " \u2713" : ""));
+    o.value = p; list.append(o);
+  }
+  list.value = W.page;
+  $("back").disabled = W.page === 0;
+  $("undo").disabled = !steps.length;
+  $("next").textContent = t(W.page === PAGES - 1 ? "last" : "next");
+}
+function note(name, values, warn) {
+  $("note").textContent = name ? t(name, values) : "";
+  $("note").classList.toggle("warn", !!warn);
+}
+
+/* ---- changes ---- */
+
+function change(i, next) {
+  if (same(next, now(i))) return;
+  steps.push([i, work.labels[i]]);
+  note(); set(i, same(next, first(i)) ? undefined : next);
+}
+function set(i, labels) {
+  if (labels) work.labels[i] = labels; else delete work.labels[i];
+  saved = false;
+  tick(); store(["labels " + i]); draw(i); count();
+}
+function undo() {
+  if (!steps.length) return;
+  const [i, old] = steps.pop(), page = Math.floor(i / SIZE);
+  hide();
+  if (page !== W.page) { W.page = page; show(); }
+  set(i, old);
+  rowOf(i).scrollIntoView({block: "nearest"});
+}
+/* a passage takes the place of all passages that it touches */
+function setPassage(i, s, e, code) {
+  const spans = now(i).spans.filter(x => x[1] <= s || x[0] >= e);
+  if (code !== null) spans.push([s, e, code]);
+  spans.sort((a, b) => a[0] - b[0]);
+  change(i, {spans: spans, answers: now(i).answers});
+}
+function setAnswer(i, q, value) {
+  const old = now(i).answers, answers = {};
+  for (const x of D.questions) {
+    const v = x === q ? value : has(old, x.code) ? old[x.code] : null;
+    if (v !== null && v.length) answers[x.code] = v;
+  }
+  change(i, {spans: now(i).spans, answers: answers});
+}
+/* `take`: a second click on an answer takes it back */
+function answer(i, q, k, take) {
+  const code = q.choices[k].code, old = now(i).answers, mine = has(old, q.code) ? [].concat(old[q.code]) : [];
+  if (q.multiple) setAnswer(i, q, q.choices.map(c => c.code).filter(c => mine.includes(c) !== (c === code)));
+  else if (mine[0] !== code) setAnswer(i, q, code);
+  else if (take) setAnswer(i, q, null);
+}
+
+/* ---- selection and menu ---- */
+
+/* number of characters of the text before a point of the page */
+function before(box, node, at) {
+  const r = document.createRange();
+  r.selectNodeContents(box);
+  const side = r.comparePoint(node, at);
+  if (side < 0) return 0;
+  if (side === 0) r.setEnd(node, at);
+  return Array.from(r.toString()).length;
+}
+/* the selected passages without spaces at their ends: [text, start, end] */
+function selected() {
+  const sel = getSelection(), out = [];
+  if (!sel.rangeCount || sel.isCollapsed) return out;
+  /* in Firefox, the Ctrl key adds a range to the selection */
+  const g = sel.getRangeAt(sel.rangeCount - 1);
+  for (const row of $("rows").children) {
+    const box = row.querySelector(".text");
+    if (!g.intersectsNode(box)) continue;
+    const i = +row.dataset.i, chars = Array.from(D.texts[i].text);
+    let s = before(box, g.startContainer, g.startOffset), e = before(box, g.endContainer, g.endOffset);
+    while (s < e && /\s/.test(chars[s])) s++;
+    while (s < e && /\s/.test(chars[e - 1])) e--;
+    if (s < e) out.push([i, s, e]);
+  }
+  return out;
+}
+function hide() {
+  if (!chosen) return;
+  chosen = null; menu.style.display = "none"; menu.textContent = "";
+  getSelection().removeAllRanges();
+}
+function openMenu(i, s, e, code, x, y) {
+  chosen = [i, s, e, code];
+  menu.textContent = "";
+  D.passages.forEach((p, k) => {
+    const b = el("button");
+    if (k < 10) b.append(el("kbd", "", (k + 1) % 10));
+    b.append(colored(el("i"), p), p.name);
+    b.title = p.note; b.setAttribute("aria-pressed", p.code === code);
+    b.onclick = () => choose(p.code);
+    menu.append(b);
+  });
+  if (code !== null) { const b = el("button", "remove", t("remove")); b.onclick = () => choose(null); menu.append(b); }
+  menu.style.display = "grid"; menu.scrollTop = 0;
+  const w = menu.offsetWidth, h = menu.offsetHeight, wide = document.documentElement.clientWidth, high = innerHeight;
+  menu.style.left = scrollX + Math.max(8, Math.min(x, wide - w - 12)) + "px";
+  menu.style.top = scrollY + (y + 14 + h <= high ? y + 14 : Math.max(8, y - h - 14)) + "px";
+}
+function choose(code) {
+  const [i, s, e] = chosen, keyboard = menu.contains(document.activeElement);
+  hide(); setPassage(i, s, e, code);
+  const m = keyboard && rowOf(i).querySelector('mark[data-s="' + s + '"] .tag');
+  if (m) m.focus();
+}
+function openMark(m, x, y) {
+  const i = +m.closest(".row").dataset.i, span = now(i).spans.find(v => v[0] === +m.dataset.s);
+  openMenu(i, span[0], span[1], span[2], x, y);
+}
+
+let begin = null;       // where the mouse button went down
+document.addEventListener("mousedown", ev => {
+  if (menu.contains(ev.target)) { ev.preventDefault(); begin = null; return; }
+  hide();
+  begin = ev.button === 0 && D.passages.length && !ev.target.closest("button, select, input, .q") ? ev.target : null;
+});
+document.addEventListener("mouseup", ev => {
+  if (!begin) return;
+  const target = begin;
+  begin = null;
+  /* the browser updates the selection after this event */
+  setTimeout(() => {
+    const found = selected();
+    if (found.length === 1) openMenu(...found[0], null, ev.clientX, ev.clientY);
+    else if (found.length > 1) note("one_text", {}, true);
+    else { const m = target.closest(".text mark"); if (m && m.isConnected) openMark(m, ev.clientX, ev.clientY); }
+  });
+});
+
+$("rows").addEventListener("click", ev => {
+  const b = ev.target.closest(".q button");
+  if (!b) return;
+  const g = b.closest(".q");
+  answer(+b.closest(".row").dataset.i, D.questions[g.dataset.n], +b.dataset.k, true);
+  g.focus({preventScroll: true});
+});
+
+/* ---- keyboard ---- */
+
+function move(g, step) {
+  const all = [...document.querySelectorAll(".q")], next = all[all.indexOf(g) + step];
+  if (next) next.focus(); else if (step > 0) $("next").focus();
+}
+document.addEventListener("keydown", ev => {
+  const typing = ev.target.matches && ev.target.matches("input, select");
+  if (ev.ctrlKey || ev.metaKey) {
+    if (ev.key.toLowerCase() === "z" && !ev.shiftKey && !typing) { ev.preventDefault(); undo(); }
+    return;
+  }
+  if (typing || ev.altKey || ev.isComposing) return;
+  const key = ev.key.normalize("NFKC"), k = /^\d$/.test(key) ? (+key + 9) % 10 : -1;
+  const erase = key === "Delete" || key === "Backspace";
+  if (chosen) {
+    if (key === "Escape") hide();
+    else if (k >= 0 && k < D.passages.length) choose(D.passages[k].code);
+    else if (erase && chosen[3] !== null) choose(null);
+    else return;
+    ev.preventDefault(); return;
+  }
+  const mark = ev.target.closest(".text mark"), g = ev.target.closest(".q");
+  if (mark && (key === "Enter" || key === " ")) {
+    const b = mark.getBoundingClientRect();
+    openMark(mark, b.left, b.bottom); menu.querySelector("button").focus();
+    ev.preventDefault();
+  }
+  if (mark && erase) {
+    const i = +mark.closest(".row").dataset.i, span = now(i).spans.find(v => v[0] === +mark.dataset.s);
+    setPassage(i, span[0], span[1], null);
+    ev.preventDefault();
+  }
+  if (!g) return;
+  const i = +g.closest(".row").dataset.i, q = D.questions[g.dataset.n];
+  if (k >= 0 && k < q.choices.length) { answer(i, q, k, false); if (!q.multiple) move(g, 1); }
+  else if (key === "Enter" || key === "ArrowDown") move(g, 1);
+  else if (key === "ArrowUp") move(g, -1);
+  else if (erase && has(now(i).answers, q.code)) setAnswer(i, q, null);
+  else return;
+  ev.preventDefault();
+});
+
+/* ---- pages ---- */
+
+function turn(page) {
+  tick(); note(); W.page = page; store([]); show(true);
+}
+$("back").onclick = () => turn(W.page - 1);
+$("page").onchange = () => turn(+$("page").value);
+$("next").onclick = () => {
+  const empty = [];
+  for (const i of onPage(W.page)) rowOf(i).querySelectorAll(".q").forEach((g, n) => {
+    const q = D.questions[n], missing = !q.optional && !has(now(i).answers, q.code);
+    g.classList.toggle("missing", missing);
+    if (missing) empty.push(g);
+  });
+  if (empty.length) {
+    note("missing", {a: empty.length}, true);
+    empty[0].focus(); return;
+  }
+  const was = checked(), end = W.page === PAGES - 1;
+  onPage(W.page).forEach(i => { work.checked[i] = 1; });
+  saved = false;
+  store(onPage(W.page).map(i => "checked " + i));
+  if (checked() === N && (end || was < N)) { tick(); count(); note("all_done", {b: N}); return; }
+  turn(end ? firstOpen() : W.page + 1);
+  if (end) note("not_checked", {}, true);
+  const g = document.querySelector(".q");
+  if (g) g.focus({preventScroll: true});
+};
+$("undo").onclick = undo;
+$("who").oninput = () => { W.who = $("who").value; store([]); };
+document.querySelectorAll("[data-lang]").forEach(b => { b.onclick = () => { W.lang = b.dataset.lang; note(); store([]); show(); }; });
+
+/* ---- results ---- */
+
+function result() {
+  const head = {
+    format: "offline-annotator result", version: 1, tool: D.tool, name: D.name, key: D.key,
+    annotator: W.who.trim(), saved: new Date().toISOString(), seconds: Math.round(W.seconds),
+    passages: D.passages.map(p => p.code),
+    questions: D.questions.map(q => ({code: q.code, multiple: q.multiple, choices: q.choices.map(c => c.code)}))
+  };
+  const texts = D.texts.map((x, i) => JSON.stringify({
+    id: x.id, length: Array.from(x.text).length, checked: i in work.checked,
+    first: first(i), spans: now(i).spans, answers: now(i).answers
+  }));
+  return JSON.stringify(head).slice(0, -1) + ',"texts":[\n' + texts.join(",\n") + "\n]}\n";
+}
+$("save").onclick = () => {
+  tick();
+  if (!W.who.trim()) W.who = $("who").value = prompt(t("code_first")) || "";
+  if (!W.who.trim()) return;
+  store([]);
+  const file = (D.name + "_" + W.who.trim() + ".json").replace(/[\\/:*?"<>|\s]+/g, "-");
+  const a = el("a"), url = URL.createObjectURL(new Blob([result()], {type: "application/json"}));
+  a.href = url; a.download = file;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  saved = true;
+  note("saved", {file: file, a: checked(), b: N});
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  let r = null;
+  try { r = JSON.parse(await file.text()); } catch (e) {}
+  $("file").value = "";
+  if (!r || r.format !== "offline-annotator result" || r.key !== D.key || r.texts.length !== N) return note("wrong_file", {}, true);
+  const old = entries();
+  if (old.length &&
+      !confirm(t("replace", {a: checked(), b: r.texts.filter(x => x.checked).length}))) return;
+  tick();
+  work = {labels: {}, checked: {}}; W.who = r.annotator; W.seconds = r.seconds; steps = [];
+  r.texts.forEach((x, i) => {
+    const v = {spans: x.spans, answers: x.answers};
+    if (!same(v, first(i))) work.labels[i] = v;
+    if (x.checked) work.checked[i] = 1;
+  });
+  W.page = firstOpen();
+  saved = true;
+  store([...old, ...entries()]); show(true);
+  note("opened", {a: checked(), b: N});
+};
+
+/* ---- start ---- */
+
+for (const name of ["pointermove", "pointerdown", "keydown", "wheel", "scroll"]) addEventListener(name, tick, {capture: true, passive: true});
+/* the same page in a second window shows the same work */
+let waiting = false;
+function renew() { waiting = false; if (restore()) show(); }
+addEventListener("storage", ev => {
+  if (waiting || !ev.key || !ev.key.startsWith(STORE)) return;
+  waiting = true; setTimeout(renew);
+});
+addEventListener("focus", renew);
+document.addEventListener("visibilitychange", () => { renew(); if (document.hidden && W.seconds > timed + 1) store([]); });
+addEventListener("beforeunload", ev => { if (!stored && !saved) ev.preventDefault(); });
+
+document.title = $("title").textContent = D.title;
+rich($("project"), D.instructions);
+for (const p of D.passages) $("key").append(colored(el("mark", "", p.name), p), el("span", "", p.note));
+for (const q of D.questions) if (q.choices.some(c => c.note)) {
+  $("key").append(el("h2", "", q.text));
+  for (const c of q.choices) $("key").append(el("b", "", c.name), el("span", "", c.note));
+}
+if (restore(true)) show(); else { show(); store([]); }
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Names of persons in Japanese sentences. A program has marked the names, and
+# the annotators correct them. All sentences are constructed.
+
+title = "人名の確認 / Names of persons"
+language = "ja"
+text_language = "ja"
+
+instructions = """
+人の名前（名字、下の名前、フルネーム、ニックネーム）を確認してください。文だけを見て判断し、名前や文をインターネットで検索しないでください。
+
+- 「さん」「ちゃん」「君」「先生」などは範囲に含めません。
+- フルネームは1つの範囲にします（例：田中 太郎）。
+- 「母」「店長」のような言葉は人名ではありません。
+"""
+
+[[passages]]
+code = "PERSON"
+name = "一般の人"
+note = "友人や家族など。ニックネームも含みます。"
+
+[[passages]]
+code = "PUBLIC"
+name = "有名人"
+note = "歴史上の人物、作家、選手、政治家など"
+
+[[passages]]
+code = "CHARACTER"
+name = "登場人物"
+note = "物語、漫画、ゲームなどの登場人物"
+
+[[passages]]
+code = "ANIMAL"
+name = "動物"
+note = "ペットなど、動物の名前"
+
+[[passages]]
+code = "UNCLEAR"
+name = "不明"
+note = "人名かどうか分からないもの"

@@ -1,0 +1,14 @@
+{"format":"offline-annotator result","version":1,"tool":"1.0.0","name":"messages","key":"58d867956d516e94","annotator":"A","saved":"2026-12-31T15:55:48.784Z","seconds":187,"passages":["HARM"],"questions":[{"code":"harmful","multiple":false,"choices":["1","0"]},{"code":"emotion","multiple":true,"choices":["joy","anger","dislike","sadness","fear","surprise"]}],"texts":[
+{"id":"m01","length":52,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0","emotion":["joy"]}},
+{"id":"m02","length":43,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[0,16,"HARM"]],"answers":{"harmful":"1","emotion":["dislike"]}},
+{"id":"m03","length":42,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0"}},
+{"id":"m04","length":51,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[11,17,"HARM"]],"answers":{"harmful":"1","emotion":["anger","dislike"]}},
+{"id":"m05","length":45,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0","emotion":["joy"]}},
+{"id":"m06","length":46,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[0,22,"HARM"]],"answers":{"harmful":"1","emotion":["dislike"]}},
+{"id":"m07","length":44,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0","emotion":["anger"]}},
+{"id":"m08","length":43,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[37,42,"HARM"]],"answers":{"harmful":"1","emotion":["anger"]}},
+{"id":"m09","length":41,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0"}},
+{"id":"m10","length":46,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[27,45,"HARM"]],"answers":{"harmful":"1"}},
+{"id":"m11","length":51,"checked":true,"first":{"spans":[],"answers":{}},"spans":[],"answers":{"harmful":"0","emotion":["dislike"]}},
+{"id":"m12","length":44,"checked":true,"first":{"spans":[],"answers":{}},"spans":[[0,22,"HARM"]],"answers":{"harmful":"1","emotion":["anger"]}}
+]}
