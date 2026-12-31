@@ -1,0 +1,19 @@
+name: Safari check (temporary)
+on: push
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: sudo safaridriver --enable && pip install selenium
+      - run: python check/driver.py
+        timeout-minutes: 3
+        continue-on-error: true
+      - run: bash check/window.sh
+        timeout-minutes: 3
