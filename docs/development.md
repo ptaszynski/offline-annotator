@@ -36,6 +36,8 @@ The policy contains a hash of the script and a hash of the style, so the browser
 
 The page stores the work of the annotator in the `localStorage` of the browser. The names of the entries start with a key that is calculated from the ids, the texts and the first labels. After a change of the settings, the new HTML file therefore still shows the work that was stored with the old one. In Firefox, this works only if the new file has the same name and is in the same folder, because Firefox has a separate storage for each local file. The comments in `page.html` describe the entries.
 
+Chrome and Edge sometimes open a local file with an empty `localStorage` of its own. In our tests with version 159, this happened in 2 of 700 openings in Chrome and in 18 of 280 openings in Edge. In such a window, annotators do not see their stored work. Their new work is lost when they close the window. For this reason, the page checks at its start whether it finds an entry of an earlier load. If this entry is missing, the page stores a new entry and loads itself again, at most nine times. This also happens when an annotator opens the page for the first time.
+
 ## Tests
 
 The tests of the commands use only the standard library:
@@ -52,7 +54,7 @@ python -m unittest tests.test_browser
 BROWSER=firefox python -m unittest tests.test_browser
 ```
 
-The variable `BROWSER` can be `chrome`, `firefox`, `safari` or `webkitgtk`. Safari allows these tests after you have entered `safaridriver --enable` once.
+The variable `BROWSER` can be `chrome`, `edge`, `firefox`, `safari` or `webkitgtk`. Safari allows these tests after you have entered `safaridriver --enable` once. Safari does not let a test open local files, so the tests use a small local web server for this browser.
 
 The tests of the measures need three packages that also calculate the agreement of annotators:
 
@@ -62,6 +64,8 @@ python -m unittest tests.test_measures
 ```
 
 The command `python -m unittest` runs all tests and skips the tests for which a package is missing.
+
+GitHub runs the tests after each change of the branch `main` and for each pull request. The tests of the commands run on Linux and Windows, and the tests of the page run in Chrome, Edge, Firefox and Safari. The steps are described in `.github/workflows/tests.yml`.
 
 ## Add a language
 

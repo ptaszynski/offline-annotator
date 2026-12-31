@@ -155,6 +155,7 @@ const $ = id => document.getElementById(id), menu = $("menu");
 let work = {labels: {}, checked: {}};
 const W = {who: "", lang: D.language, page: 0, seconds: 0};
 let stored = true, saved = true;
+let common = true;      // false if other windows cannot see the storage of this one
 let timed = 0;          // W.seconds when the work was stored last
 let steps = [];         // for Undo: [number of the text, its entry in work.labels]
 let chosen = null;      // the passage of the open menu: [text, start, end, label]
@@ -187,6 +188,7 @@ function el(tag, name, text) {
 const entries = () => Object.keys(work).flatMap(kind => Object.keys(work[kind]).map(i => kind + " " + i));
 function store(names) {
   try {
+    if (!common) throw new Error("storage");
     /* all entries, if some are missing: after an error, or when somebody has
        deleted the data of the browser */
     if (!stored || localStorage.getItem(STORE + "place") === null) names = names.concat(entries());
@@ -638,7 +640,18 @@ for (const q of D.questions) if (q.choices.some(c => c.note)) {
   $("key").append(el("h2", "", q.text));
   for (const c of q.choices) $("key").append(el("b", "", c.name), el("span", "", c.note));
 }
-if (restore(true)) show(); else { show(); store([]); }
+/* Chrome and Edge sometimes open a local file with an empty storage of its
+   own. Such a window does not show the stored work, and new work is lost when
+   the window is closed. Only an entry of an earlier load shows that the
+   storage is the common one. Therefore, a page without such an entry writes
+   one and loads itself again, at most nine times. */
+const loads = history.state || 0;
+if (restore(true)) { history.replaceState(null, ""); show(); }
+else {
+  store([]);
+  if (stored && loads < 9) { history.replaceState(loads + 1, ""); location.reload(); }
+  else { common = false; show(); store([]); }
+}
 </script>
 </body>
 </html>

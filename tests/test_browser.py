@@ -4,23 +4,29 @@ They need the package selenium and are left out without it:
     pip install selenium
     python -m unittest tests.test_browser
 The browser is Chrome. Another one can be chosen with the variable BROWSER:
-chrome, firefox, safari or webkitgtk. BROWSER_BINARY and BROWSER_DRIVER are
-the paths of a browser and of its driver outside of the usual folders.
+chrome, edge, firefox, safari or webkitgtk. BROWSER_BINARY and BROWSER_DRIVER
+are the paths of a browser and of its driver outside of the usual folders.
 """
 import json
 import os
 import shutil
+import socketserver
 import tempfile
+import threading
 import time
 import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import quote
 
 from offline_annotator import files, labels, page
 
 try:
     from selenium import webdriver
     from selenium.common.exceptions import (ElementNotInteractableException,
-                                            NoAlertPresentException)
+                                            NoAlertPresentException,
+                                            WebDriverException)
     from selenium.webdriver import ActionChains
     from selenium.webdriver.common.by import By
     from selenium.webdriver.common.keys import Keys
@@ -50,6 +56,15 @@ const q = [...r.getClientRects()].filter(x => x.width), a = q[0], b = q[q.length
 return [a.left + 1, (a.top + a.bottom) / 2, b.right - 1, (b.top + b.bottom) / 2].map(Math.round);
 """
 
+# The page has an empty storage of its own in its first loads. This sometimes
+# happens with local files in Chrome and Edge.
+ALONE = """<head><script>
+if (history.state < %d) {
+  sessionStorage.clear();
+  Object.defineProperty(window, "localStorage", {value: sessionStorage});
+}
+</script>"""
+
 PROJECT = """
 title = "Test"
 text_language = "ja"
@@ -70,17 +85,39 @@ choices = ["joy", "anger", "fear"]
 """
 
 
+class Server(socketserver.ThreadingTCPServer):
+    """A small web server for Safari, which does not let a test open local
+    files. HTTPServer looks up the name of the computer. On a Mac, this opens
+    a question on the screen, and Safari ignores the mouse until somebody
+    answers."""
+    daemon_threads = True
+
+
+class Pages(SimpleHTTPRequestHandler):
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
 def start(folder):
     """The browser. Files that it saves go to the folder where possible."""
     binary = os.environ.get("BROWSER_BINARY")
     driver = os.environ.get("BROWSER_DRIVER")
-    if BROWSER == "chrome":
-        o = webdriver.ChromeOptions()
+    if BROWSER in ("chrome", "edge"):
+        if BROWSER == "chrome":
+            o = webdriver.ChromeOptions()
+            make, service = webdriver.Chrome, webdriver.ChromeService
+        else:
+            o = webdriver.EdgeOptions()
+            make, service = webdriver.Edge, webdriver.EdgeService
         for x in ("--headless=new", "--no-sandbox", "--window-size=1100,900"):
             o.add_argument(x)
         o.add_experimental_option("prefs", {
             "download.default_directory": folder})
-        make, service = webdriver.Chrome, webdriver.ChromeService
     elif BROWSER == "firefox":
         o = webdriver.FirefoxOptions()
         for x in ("-headless", "--width=1100", "--height=900"):
@@ -110,6 +147,14 @@ class Browser(unittest.TestCase):
         cls.addClassCleanup(cls.b.quit)
         if BROWSER in ("safari", "webkitgtk"):
             cls.b.set_window_size(1100, 900)
+        cls.address = Path(cls.folder).as_uri()
+        if BROWSER == "safari":
+            server = Server(("127.0.0.1", 0),
+                            partial(Pages, directory=cls.folder))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            cls.addClassCleanup(server.server_close)
+            cls.addClassCleanup(server.shutdown)
+            cls.address = "http://127.0.0.1:%d" % server.server_address[1]
 
     # ------------------------------------------------------------- helpers
 
@@ -126,15 +171,19 @@ class Browser(unittest.TestCase):
         path = os.path.join(self.folder, name + ".html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(page.make(self.project, self.texts, name))
-        self.address = Path(path).as_uri()
-        self.b.get(self.address)
+        self.page = "%s/%s.html" % (self.address, quote(name))
+        self.load()
         self.js("localStorage.clear()")
         self.load()
 
     def load(self):
         """Open the page (again). It stores its state when it is left, so
-        the test reads what the browser really stored."""
-        self.b.get(self.address)
+        the test reads what the browser really stored. The page can load
+        itself again before it shows the texts."""
+        self.b.get(self.page)
+        WebDriverWait(self.b, 20, 0.05, [WebDriverException]).until(
+            lambda _: self.js("return document.querySelector('.text')"),
+            "the page shows no texts")
         self.js("""
             window.savedText = null;
             const old = URL.createObjectURL;
@@ -265,6 +314,20 @@ class Browser(unittest.TestCase):
             f.write(text)
         return path
 
+    def open_result(self, path):
+        """Choose a file for Open saved result. A test in Safari cannot read
+        files, so the file is made in the page there."""
+        box = self.find("#file")
+        if BROWSER != "safari":
+            return box.send_keys(path)
+        with open(path, encoding="utf-8") as f:
+            self.js("""
+                const d = new DataTransfer();
+                d.items.add(new File([arguments[1]], "result.json"));
+                arguments[0].files = d.files;
+                arguments[0].dispatchEvent(new Event("change"));""",
+                    box, f.read())
+
     def collect(self, path):
         return labels.collect(self.texts, files.read_results([path]),
                               self.project)
@@ -351,7 +414,7 @@ class Browser(unittest.TestCase):
         self.menu()
         self.press(Keys.DELETE)
         self.assertEqual(self.now(0)["spans"], [])
-        self.press(Keys.CONTROL + "z")
+        self.press(Keys.CONTROL + "z", Keys.NULL)   # Safari needs NULL
         self.assertEqual(self.now(0)["spans"], [[0, 3, "PLACE"]])
         self.js("document.querySelector('.text .tag').focus()")
         self.press(Keys.DELETE)         # without the menu
@@ -427,12 +490,12 @@ class Browser(unittest.TestCase):
         self.js("localStorage.clear(); Storage.prototype.setItem = () => {}")
         self.load()
         self.assertEqual(self.now(1)["spans"], [])
-        self.find("#file").send_keys(path)
+        self.open_result(path)
         self.wait(lambda: "saved result is open" in self.note())
         self.assertEqual(self.now(1)["spans"], [[0, 3, "NAME"]])
         self.assertEqual(self.place(), [1, 3, "KN"])
         # the page asks before it replaces work
-        self.find("#file").send_keys(path)
+        self.open_result(path)
         alert = self.wait(lambda: self.alert())
         self.assertIn("3 texts checked", alert.text)
         alert.dismiss()
@@ -442,7 +505,7 @@ class Browser(unittest.TestCase):
         r["key"] = "0"
         with open(path, "w", encoding="utf-8") as f:
             json.dump(r, f)
-        self.find("#file").send_keys(path)
+        self.open_result(path)
         self.wait(lambda: "cannot be opened" in self.note())
 
     def alert(self):
@@ -461,7 +524,7 @@ class Browser(unittest.TestCase):
         alert.accept()
         self.wait(lambda: "my-page_K-N.json" in self.note())
         path = os.path.join(self.folder, "my-page_K-N.json")
-        if BROWSER in ("chrome", "firefox"):
+        if BROWSER in ("chrome", "edge", "firefox"):
             self.wait(lambda: os.path.exists(path), "no saved file")
             time.sleep(0.2)
             with open(path, encoding="utf-8") as f:
@@ -528,6 +591,33 @@ class Browser(unittest.TestCase):
         self.load()
         self.assertEqual([self.now(i)["spans"] for i in (0, 1)],
                          [[[0, 3, "NAME"]]] * 2)
+
+    def test_storage_of_its_own(self):
+        """The page loads itself again until it has the common storage of
+        all windows. Otherwise, work would be lost."""
+        self.open(["Ann", "Bob"])
+        self.mark(0, "Ann", "Name")
+        path = os.path.join(self.folder, "page.html")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+
+        def load(alone):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.replace("<head>", ALONE % alone, 1))
+            self.load()
+
+        load(3)
+        self.assertEqual(self.marks(), ["Ann: Name"])
+        self.mark(1, "Bob", "Name")
+        load(0)
+        self.assertEqual(self.marks(), ["Ann: Name", "Bob: Name"])
+        load(99)        # the page never has the common storage
+        self.assertEqual(self.marks(), [])
+        self.assertIn("cannot store your work", self.note())
+        self.mark(0, "Ann", "PLACE")
+        self.assertIn("cannot store your work", self.note())
+        load(3)
+        self.assertEqual(self.marks(), ["Ann: Name", "Bob: Name"])
 
     def test_text_is_only_text(self):
         bad = "<img src=x onerror='window.bad=1'></script><script>bad=1"
