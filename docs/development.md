@@ -80,6 +80,10 @@ A translation of the [guide for annotators](guide-for-annotators-en.md) is also 
 
 ## Release a new version
 
-Change the version in `offline_annotator/__init__.py`, in `CITATION.cff` and in the section "Citation" of the README, and describe the changes in `CHANGELOG.md`.
+1. Change the version in `offline_annotator/__init__.py`, in `CITATION.cff` (with the date) and in the section "Citation" of the README. Describe the changes in `CHANGELOG.md`.
+2. Push the changes, and wait until all tests pass.
+3. Publish the new version on the [page of releases](https://github.com/ptaszynski/offline-annotator/releases), with a tag such as `v1.1.0`.
+
+Zenodo archives each release and assigns a DOI to it. The DOI in the README and in `CITATION.cff` stands for all versions, so it stays the same. Zenodo reads the title, the authors and the license of the release from `CITATION.cff`. This file can name only one license, because Zenodo refuses a list of licenses.
 
 If the format of the result file changes, please raise the number `version` in `page.html`, and extend `read_result` in `files.py` so that it reads the old and the new format. During a project, some annotators can still have an older HTML file.

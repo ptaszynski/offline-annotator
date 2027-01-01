@@ -143,7 +143,9 @@ The page was tested in Chrome, Edge, Firefox and Safari. It was also tested with
 
 If you use Offline Annotator in your research, please cite it as described in [CITATION.cff](CITATION.cff):
 
-> Michal Ptaszynski (2027). *Offline Annotator* (version 1.0.0) [computer software]. https://github.com/ptaszynski/offline-annotator
+> Michal Ptaszynski (2027). *Offline Annotator* (version 1.0.0) [computer software]. Zenodo. https://doi.org/10.5281/zenodo.25857695
+
+This DOI stands for all versions and leads to the page of the newest version. Zenodo lists the DOI of each version on the same page.
 
 ## License
 

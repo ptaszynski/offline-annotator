@@ -5,6 +5,7 @@ abstract: "A tool for the annotation of passages and whole texts in one HTML fil
 type: software
 version: "1.0.0"
 date-released: "2027-01-01"
+doi: 10.5281/zenodo.25857695
 authors:
   - family-names: Ptaszynski
     given-names: Michal
